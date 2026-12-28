@@ -1,0 +1,29 @@
+name: Acquire Unity activation file
+
+# One-time, manual only. Produces a Unity .alf activation file as a
+# downloadable artifact. The owner converts it to a .ulf license file at
+# license.unity3d.com from their phone, then adds the UNITY_LICENSE /
+# UNITY_EMAIL / UNITY_PASSWORD secrets. See Docs/WEBGL_DEPLOY.md.
+
+"on":
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  activation:
+    name: Request activation file
+    runs-on: ubuntu-latest
+    steps:
+      - name: Request manual activation file
+        id: getManualLicenseFile
+        uses: game-ci/unity-request-activation-file@v2
+        with:
+          unityVersion: 6000.3.10f1
+
+      - name: Expose activation file as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Unity_v6000.3.10f1.alf
+          path: ${{ steps.getManualLicenseFile.outputs.filePath }}
