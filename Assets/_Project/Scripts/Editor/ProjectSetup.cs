@@ -6,6 +6,7 @@ using AhmedabadLife.Input;
 using AhmedabadLife.Player;
 using AhmedabadLife.Scenes;
 using AhmedabadLife.UI;
+using AhmedabadLife.World;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.SceneManagement;
@@ -17,7 +18,8 @@ using UnityEngine.UI;
 namespace AhmedabadLife.Editor
 {
     /// <summary>
-    /// One-click project setup for beginners. Creates the three foundation
+    /// One-click project setup, run by the cloud build / editor phase
+    /// (the owner works phone-only and never runs this). Creates the three
     /// scenes with the correct objects/components and registers them in
     /// Build Settings in order: Bootstrap, MainMenu, Game_Ahmedabad.
     /// Menu: Ahmedabad Life > Setup > ...
@@ -115,7 +117,15 @@ namespace AhmedabadLife.Editor
                 "Assets/_Project/Scripts/Settings/SettingsManager.cs",
                 "Assets/_Project/Scripts/Input/MobileInputManager.cs",
                 "Assets/_Project/Scripts/Player/PlayerController.cs",
-                "Assets/_Project/Scripts/UI/MainMenuController.cs"
+                "Assets/_Project/Scripts/Player/PlayerNeeds.cs",
+                "Assets/_Project/Scripts/UI/MainMenuController.cs",
+                "Assets/_Project/Scripts/UI/HudController.cs",
+                "Assets/_Project/Scripts/World/GameClock.cs",
+                "Assets/_Project/Scripts/World/DayNightController.cs",
+                "Assets/_Project/Scripts/World/AreaManager.cs",
+                "Assets/_Project/Scripts/Economy/EconomyManager.cs",
+                "Assets/_Project/Scripts/Jobs/JobManager.cs",
+                "Assets/_Project/Scripts/Jobs/JobCatalog.cs"
             };
 
             foreach (string scriptPath in expectedScripts)
@@ -186,9 +196,13 @@ namespace AhmedabadLife.Editor
         {
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
-            CreateDirectionalLight();
+            Light sun = CreateDirectionalLight();
+            DayNightController dayNight = sun.gameObject.AddComponent<DayNightController>();
+            dayNight.SetSun(sun);
             CreateEventSystem();
             CreatePlaceholderGroundAndBuildings();
+            CreateLifeInteractables();
+            CreateAreaSpawnPoint();
 
             GameObject player = CreatePlayer();
             GameObject cameraObject = CreateCamera(new Vector3(0f, 4f, -7f), Quaternion.Euler(18f, 0f, 0f));
@@ -217,6 +231,7 @@ namespace AhmedabadLife.Editor
             controller.stepOffset = 0.3f;
 
             player.AddComponent<PlayerStats>();
+            player.AddComponent<PlayerNeeds>();
             player.AddComponent<PlayerController>();
             player.AddComponent<PlayerInteractor>();
 
@@ -332,7 +347,7 @@ namespace AhmedabadLife.Editor
             return cameraObject;
         }
 
-        private static void CreateDirectionalLight()
+        private static Light CreateDirectionalLight()
         {
             GameObject lightObject = new GameObject("Directional Light");
             lightObject.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
@@ -340,6 +355,89 @@ namespace AhmedabadLife.Editor
             light.type = LightType.Directional;
             light.intensity = 1.2f;
             light.shadows = LightShadows.Soft;
+            return light;
+        }
+
+        /// <summary>
+        /// Placeholder life-system objects near spawn: job board, food stall
+        /// and bed, as coloured primitives with floating labels. Real
+        /// Ahmedabad props replace these in the art phase.
+        /// </summary>
+        private static void CreateLifeInteractables()
+        {
+            GameObject jobBoard = CreatePlaceholderBox("JobBoard_Placeholder",
+                new Vector3(3f, 1f, 4f), new Vector3(1.8f, 2f, 0.3f),
+                "Placeholder_JobBoard", new Color(0.15f, 0.35f, 0.85f));
+            jobBoard.AddComponent<JobBoardInteractable>();
+            CreateLabel(jobBoard.transform, "JOB BOARD", new Vector3(0f, 1.5f, 0f));
+
+            GameObject foodStall = CreatePlaceholderBox("FoodStall_Placeholder",
+                new Vector3(-3f, 1f, 4f), new Vector3(2.2f, 2f, 1.2f),
+                "Placeholder_FoodStall", new Color(0.95f, 0.50f, 0.12f));
+            FoodStallInteractable stall = foodStall.AddComponent<FoodStallInteractable>();
+            stall.Configure("Food Stall", 60, 45f);
+            CreateLabel(foodStall.transform, "FOOD STALL", new Vector3(0f, 1.5f, 0f));
+
+            GameObject bed = CreatePlaceholderBox("Bed_Placeholder",
+                new Vector3(0f, 0.4f, -4f), new Vector3(1.4f, 0.8f, 2.4f),
+                "Placeholder_Bed", new Color(0.20f, 0.70f, 0.35f));
+            bed.AddComponent<BedInteractable>();
+            CreateLabel(bed.transform, "BED - SLEEP", new Vector3(0f, 1.2f, 0f));
+        }
+
+        private static GameObject CreatePlaceholderBox(string name, Vector3 position,
+            Vector3 scale, string materialName, Color color)
+        {
+            GameObject box = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            box.name = name;
+            box.transform.position = position;
+            box.transform.localScale = scale;
+            box.GetComponent<Renderer>().sharedMaterial = GetOrCreateMaterial(materialName, color);
+            return box;
+        }
+
+        private static void CreateLabel(Transform parent, string text, Vector3 localPosition)
+        {
+            GameObject labelObject = new GameObject("Label");
+            labelObject.transform.SetParent(parent, false);
+            labelObject.transform.localPosition = localPosition;
+            TextMesh label = labelObject.AddComponent<TextMesh>();
+            label.text = text;
+            label.fontSize = 64;
+            label.characterSize = 0.08f;
+            label.anchor = TextAnchor.MiddleCenter;
+            label.alignment = TextAlignment.Center;
+            label.color = Color.white;
+        }
+
+        private static Material GetOrCreateMaterial(string materialName, Color color)
+        {
+            EnsureFolder("Assets/_Project/Materials");
+            string path = "Assets/_Project/Materials/" + materialName + ".mat";
+            Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+                if (shader == null)
+                {
+                    shader = Shader.Find("Standard");
+                }
+
+                material = new Material(shader);
+                AssetDatabase.CreateAsset(material, path);
+            }
+
+            material.color = color;
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
+        private static void CreateAreaSpawnPoint()
+        {
+            GameObject spawn = new GameObject("Spawn_Maninagar");
+            spawn.transform.position = new Vector3(0f, 0.1f, 0f);
+            AreaSpawnPoint spawnPoint = spawn.AddComponent<AreaSpawnPoint>();
+            spawnPoint.Configure(CityAreaId.Maninagar);
         }
 
         private static void CreateEventSystem()

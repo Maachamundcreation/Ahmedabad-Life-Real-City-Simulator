@@ -109,6 +109,11 @@ namespace AhmedabadLife.Save
                 }
 
                 SaveData parsed = JsonUtility.FromJson<SaveData>(json);
+                if (parsed != null)
+                {
+                    parsed.Normalize();
+                }
+
                 if (parsed == null || !parsed.IsValid())
                 {
                     return false;

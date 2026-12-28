@@ -1,9 +1,12 @@
 
 using AhmedabadLife.Audio;
+using AhmedabadLife.Economy;
 using AhmedabadLife.Input;
+using AhmedabadLife.Jobs;
 using AhmedabadLife.Performance;
 using AhmedabadLife.Scenes;
 using AhmedabadLife.Settings;
+using AhmedabadLife.World;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -41,11 +44,16 @@ namespace AhmedabadLife.Core
 
             GameObject root = new GameObject("[Managers]");
             // Order matters: settings first (others read them), then flow,
-            // scenes, input, audio, and finally device optimization.
+            // scenes, input, clock (jobs/needs subscribe to it), economy,
+            // jobs, areas, audio, and finally device optimization.
             root.AddComponent<SettingsManager>();
             root.AddComponent<GameManager>();
             root.AddComponent<SceneLoader>();
             root.AddComponent<MobileInputManager>();
+            root.AddComponent<GameClock>();
+            root.AddComponent<EconomyManager>();
+            root.AddComponent<JobManager>();
+            root.AddComponent<AreaManager>();
             root.AddComponent<AudioManager>();
             root.AddComponent<AndroidOptimizer>();
         }

@@ -39,6 +39,63 @@ namespace AhmedabadLife.Tests.EditMode
         }
 
         [Test]
+        public void JsonRoundTrip_PreservesVersion2Fields()
+        {
+            SaveData original = SaveData.CreateNew("Harsh", ProfessionType.DeliveryRider);
+            original.clockDay = 5;
+            original.clockMinutesOfDay = 13.5f * 60f;
+            original.activeJobId = "food_delivery_run";
+            original.activeJobElapsedMinutes = 45f;
+            original.completedJobs = 7;
+            original.totalEarnedFromJobs = 4200;
+            original.currentAreaId = 0;
+
+            SaveData restored = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(original));
+
+            Assert.AreEqual(5, restored.clockDay);
+            Assert.AreEqual(810f, restored.clockMinutesOfDay, 0.01f);
+            Assert.AreEqual("food_delivery_run", restored.activeJobId);
+            Assert.AreEqual(45f, restored.activeJobElapsedMinutes, 0.01f);
+            Assert.AreEqual(7, restored.completedJobs);
+            Assert.AreEqual(4200, restored.totalEarnedFromJobs);
+            Assert.AreEqual(0, restored.currentAreaId);
+        }
+
+        [Test]
+        public void OldVersion1Save_LoadsWithDefaults()
+        {
+            string oldJson = "{\"version\":1,\"playerName\":\"Harsh\",\"professionId\":3,"
+                             + "\"money\":750,\"health\":90,\"hunger\":80,\"energy\":70}";
+            SaveData restored = JsonUtility.FromJson<SaveData>(oldJson);
+            Assert.IsNotNull(restored);
+            restored.Normalize();
+
+            Assert.IsTrue(restored.IsValid());
+            Assert.AreEqual(SaveData.CurrentVersion, restored.version);
+            Assert.AreEqual(750, restored.money);
+            Assert.AreEqual(1, restored.clockDay);
+            Assert.AreEqual(480f, restored.clockMinutesOfDay, 0.01f);
+            Assert.AreEqual(string.Empty, restored.activeJobId);
+            Assert.AreEqual(0, restored.completedJobs);
+        }
+
+        [Test]
+        public void Normalize_RepairsBrokenValues()
+        {
+            SaveData data = SaveData.CreateNew("Player", ProfessionType.Unemployed);
+            data.clockDay = -3;
+            data.clockMinutesOfDay = 99999f;
+            data.completedJobs = -1;
+            data.totalEarnedFromJobs = -50;
+            data.Normalize();
+
+            Assert.AreEqual(1, data.clockDay);
+            Assert.AreEqual(480f, data.clockMinutesOfDay, 0.01f);
+            Assert.AreEqual(0, data.completedJobs);
+            Assert.AreEqual(0, data.totalEarnedFromJobs);
+        }
+
+        [Test]
         public void CreateNew_BlankNameFallsBackToPlayer()
         {
             SaveData data = SaveData.CreateNew("  ", ProfessionType.Student);

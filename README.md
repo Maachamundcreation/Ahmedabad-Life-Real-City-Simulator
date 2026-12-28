@@ -11,10 +11,17 @@ profession. Single-player first; multiplayer is a later phase.
 - **Platform:** Android
 - **Repository:** https://github.com/Maachamundcreation/Ahmedabad-Life-Real-City-Simulator
 
-## Current status: foundation phase
+## Current status: foundation done, life systems added in code
 
-This repository currently contains the professional project foundation only —
-no advanced gameplay yet:
+Development is **mobile-only and AI-assisted**: the owner has only an
+Android phone, Muse writes the code and uploads it here, and a cloud
+build will produce the first APK in a later phase.
+See [Docs/MOBILE_WORKFLOW.md](Docs/MOBILE_WORKFLOW.md).
+
+**Honest status:** Unity compilation and APK building are not verified
+yet. Nothing is claimed working in Unity until the cloud build proves it.
+
+Foundation (done) plus the first playable life systems (in code):
 
 - Project folder structure under `Assets/_Project/`
 - Game bootstrap + persistent managers (game, scene, settings, input, audio, optimizer)
@@ -28,13 +35,33 @@ no advanced gameplay yet:
 - Android optimization foundation (device-based quality, resolution scaling)
 - Editor setup tool that creates all scenes and Build Settings entries
 - EditMode tests for save data and player stats
+- **Game clock + day/night cycle** (12 real minutes = 1 game day, sun and
+  ambient light follow the time)
+- **Needs:** hunger/energy decay, starving drains health, eating and
+  sleeping restore
+- **Economy:** all money changes go through EconomyManager with reasons
+  and events (rupees)
+- **Jobs:** job board with 8 Ahmedabad starter jobs across professions;
+  accept, work over game time, get paid, effort costs needs
+- **Interactables:** job board, food stall (buy a meal), bed (sleep till
+  morning) as placeholder objects near spawn
+- **HUD:** day/clock, money, health/hunger/energy bars, toast messages,
+  job panel with progress
+- **City areas layer:** Maninagar is the first playable area; Riverfront,
+  Old City, SG Highway, Vastrapur and Satellite are planned entries,
+  clearly marked not built yet
+- Save format version 2 (clock, active job, earnings, current area);
+  version 1 saves still load
 
 ## Start here
 
-1. Follow [Docs/SETUP_GUIDE.md](Docs/SETUP_GUIDE.md) step by step (beginner friendly).
-2. Read [Docs/ARCHITECTURE.md](Docs/ARCHITECTURE.md) to understand how the code fits together.
-3. See [Docs/ROADMAP.md](Docs/ROADMAP.md) for what gets built next, area by area.
-4. Use [Docs/GIT_WORKFLOW.md](Docs/GIT_WORKFLOW.md) for saving work to GitHub safely.
+1. [Docs/MOBILE_WORKFLOW.md](Docs/MOBILE_WORKFLOW.md) — how this game is
+   built phone-only, and what the owner does on the phone.
+2. [Docs/ARCHITECTURE.md](Docs/ARCHITECTURE.md) — how the code fits together.
+3. [Docs/ROADMAP.md](Docs/ROADMAP.md) — what gets built next, area by area.
+4. [Docs/GIT_WORKFLOW.md](Docs/GIT_WORKFLOW.md) — how code reaches GitHub.
+5. [Docs/SETUP_GUIDE.md](Docs/SETUP_GUIDE.md) — reference for the future
+   cloud-build phase (not an owner task).
 
 ## Rules of this project
 

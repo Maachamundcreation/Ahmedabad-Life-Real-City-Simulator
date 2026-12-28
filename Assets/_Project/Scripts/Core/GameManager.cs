@@ -1,8 +1,11 @@
 
 using System;
+using AhmedabadLife.Economy;
+using AhmedabadLife.Jobs;
 using AhmedabadLife.Player;
 using AhmedabadLife.Save;
 using AhmedabadLife.Scenes;
+using AhmedabadLife.World;
 using UnityEngine;
 
 namespace AhmedabadLife.Core
@@ -63,6 +66,7 @@ namespace AhmedabadLife.Core
         public void StartNewGame(string playerName, ProfessionType profession)
         {
             CurrentSave = SaveData.CreateNew(playerName, profession);
+            ApplySaveToManagers(CurrentSave);
             SaveSystem.Save(CurrentSave, SaveSystem.DefaultSlot);
             ShouldApplySaveOnSpawn = true;
             LoadGameScene();
@@ -77,6 +81,7 @@ namespace AhmedabadLife.Core
             }
 
             CurrentSave = data;
+            ApplySaveToManagers(CurrentSave);
             ShouldApplySaveOnSpawn = true;
             LoadGameScene();
             return true;
@@ -116,6 +121,22 @@ namespace AhmedabadLife.Core
         public void RegisterPlayer(PlayerController player)
         {
             _player = player;
+
+            if (player == null)
+            {
+                return;
+            }
+
+            PlayerNeeds needs = player.GetComponent<PlayerNeeds>();
+            if (EconomyManager.Instance != null)
+            {
+                EconomyManager.Instance.RegisterPlayer(player.Stats);
+            }
+
+            if (JobManager.Instance != null)
+            {
+                JobManager.Instance.RegisterPlayer(player.Stats, needs);
+            }
         }
 
         public void ClearPendingSpawn()
@@ -138,6 +159,21 @@ namespace AhmedabadLife.Core
                 CurrentSave.playerYaw = _player.transform.eulerAngles.y;
             }
 
+            if (GameClock.Instance != null)
+            {
+                GameClock.Instance.WriteToSaveData(CurrentSave);
+            }
+
+            if (JobManager.Instance != null)
+            {
+                JobManager.Instance.WriteToSaveData(CurrentSave);
+            }
+
+            if (AreaManager.Instance != null)
+            {
+                AreaManager.Instance.WriteToSaveData(CurrentSave);
+            }
+
             return SaveSystem.Save(CurrentSave, SaveSystem.DefaultSlot);
         }
 
@@ -149,6 +185,25 @@ namespace AhmedabadLife.Core
 #else
             Application.Quit();
 #endif
+        }
+
+        /// <summary>Pushes clock/job/area state from a save into the persistent managers.</summary>
+        private void ApplySaveToManagers(SaveData data)
+        {
+            if (GameClock.Instance != null)
+            {
+                GameClock.Instance.ApplySaveData(data);
+            }
+
+            if (JobManager.Instance != null)
+            {
+                JobManager.Instance.ApplySaveData(data);
+            }
+
+            if (AreaManager.Instance != null)
+            {
+                AreaManager.Instance.ApplySaveData(data);
+            }
         }
 
         private void LoadGameScene()

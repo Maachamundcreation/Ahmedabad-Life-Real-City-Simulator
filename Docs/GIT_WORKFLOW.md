@@ -1,59 +1,34 @@
-
-# Git Workflow — Saving Work to GitHub
+# Git Workflow — Muse Uploads, Owner Reviews on Phone
 
 Repository: https://github.com/Maachamundcreation/Ahmedabad-Life-Real-City-Simulator
 
-## One-time setup
+The owner has only an Android phone, so this workflow is deliberately
+simple. See [MOBILE_WORKFLOW.md](MOBILE_WORKFLOW.md) for the full model.
 
-1. Install Git from https://git-scm.com.
-2. Install Git LFS from https://git-lfs.com (used for images, models, audio),
-   then run once:
+## How changes reach GitHub
 
-   ```text
-   git lfs install
-   ```
+1. Muse implements a finished step in code and checks it.
+2. Muse uploads it directly to the `main` branch in one commit with a
+   clear message, for example:
+   - `Add life systems: clock, needs, economy, jobs, HUD status`
+   - `Fix joystick dead zone on small screens`
+3. Muse verifies the commit exists on GitHub before reporting success.
+   Nothing is claimed uploaded until it is actually there.
+4. The owner opens the repository link on the phone (GitHub app or
+   browser) and can see the new commit and files. No action is needed
+   from the owner to save work.
 
-3. Clone the project (see SETUP_GUIDE.md step 2).
-
-The repository already contains a Unity `.gitignore` (Library, Temp, builds,
-keys are never committed) and `.gitattributes` (Git LFS for binary assets).
-
-## Everyday workflow
-
-Work in small, finished steps. After each step:
-
-```text
-git status
-git add .
-git commit -m "Short message saying what changed"
-git push
-```
-
-Examples of good commit messages:
-
-- `Add Bootstrap, MainMenu and Game_Ahmedabad scenes`
-- `Fix joystick dead zone on small screens`
-- `Add first Ahmedabad area: placeholder roads and buildings`
-
-## Rules that keep the project safe
+## Safety rules
 
 - **Never commit** keystores (`.keystore`, `.jks`), passwords, or tokens.
   The `.gitignore` already blocks key files; keep it that way.
-- **Commit `.meta` files** together with their assets — Unity needs them.
-  `git add .` handles this automatically.
-- **Pull before you push** if you worked on another computer:
-  `git pull` first, fix any conflicts, then push.
-- **Do not edit scenes by hand in a text editor.** Scene files are created
-  and changed inside Unity only.
-- Big binary files (textures, models, audio) go through Git LFS
-  automatically because of `.gitattributes`. If a push complains about a
-  huge file, check that Git LFS is installed.
-- Before a risky change, commit what works first. A commit is a save point
-  you can always return to.
-
-## Branches (when the project grows)
-
-- `main` always contains a working game.
-- Make a branch per feature, e.g. `feature/driving`, merge it into `main`
-  when it works on the phone. For now, working directly on `main` in small
-  commits is fine.
+- The repository contains a Unity `.gitignore` (Library, Temp, builds
+  and keys are never committed) and `.gitattributes` (Git LFS for
+  binary assets such as textures, models and audio).
+- Scene files (`.unity`) and `.meta` files are created by the editor
+  setup tool during the cloud-build phase and committed together with
+  their assets; they are never edited by hand in a text editor.
+- Work lands in small, finished steps. Each commit is a save point the
+  project can return to if a later change causes problems.
+- Save-file compatibility: profession and city-area numeric values are
+  never renumbered, only appended, so old saves keep working.

@@ -1,15 +1,18 @@
-
 using AhmedabadLife.Core;
+using AhmedabadLife.Economy;
+using AhmedabadLife.Jobs;
 using AhmedabadLife.Player;
+using AhmedabadLife.World;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace AhmedabadLife.UI
 {
     /// <summary>
-    /// In-game HUD behaviour: interact prompt text and the pause menu
-    /// (resume / save / main menu). The editor setup tool creates the
-    /// canvas, joystick, and buttons; this component wires the logic.
+    /// In-game HUD behaviour: life status (clock/money/needs), toast
+    /// feedback, job board panel, interact prompt and the pause menu.
+    /// Views (HudStatusView, JobPanelView) only draw; this wires events.
+    /// The editor setup tool creates the canvas, joystick, and buttons.
     /// </summary>
     public class HudController : MonoBehaviour
     {
@@ -18,6 +21,10 @@ namespace AhmedabadLife.UI
 
         private GameObject _pausePanel;
         private PlayerInteractor _interactor;
+        private PlayerStats _stats;
+        private JobBoardInteractable _jobBoard;
+        private HudStatusView _statusView;
+        private JobPanelView _jobPanelView;
 
         public void SetPromptText(Text value)
         {
@@ -49,6 +56,10 @@ namespace AhmedabadLife.UI
                 pauseButton.onClick.AddListener(ShowPauseMenu);
             }
 
+            BuildStatusAndJobPanels();
+            SubscribeToSystems();
+            RefreshStatus();
+
             BuildPausePanel();
             _pausePanel.SetActive(false);
         }
@@ -58,6 +69,38 @@ namespace AhmedabadLife.UI
             if (_interactor != null)
             {
                 _interactor.PromptChanged -= OnPromptChanged;
+            }
+
+            if (_jobBoard != null)
+            {
+                _jobBoard.Opened -= OpenJobPanel;
+            }
+
+            if (GameClock.Instance != null)
+            {
+                GameClock.Instance.MinuteChanged -= OnMinuteChanged;
+                GameClock.Instance.DayChanged -= OnDayChanged;
+            }
+
+            if (EconomyManager.Instance != null)
+            {
+                EconomyManager.Instance.TransactionCompleted -= OnTransactionCompleted;
+                EconomyManager.Instance.InsufficientFunds -= OnInsufficientFunds;
+            }
+
+            if (JobManager.Instance != null)
+            {
+                JobManager.Instance.JobAccepted -= OnJobAccepted;
+                JobManager.Instance.JobCompleted -= OnJobCompleted;
+                JobManager.Instance.JobCancelled -= OnJobCancelled;
+            }
+
+            if (_stats != null)
+            {
+                _stats.HealthChanged -= OnStatChanged;
+                _stats.HungerChanged -= OnStatChanged;
+                _stats.EnergyChanged -= OnStatChanged;
+                _stats.MoneyChanged -= OnMoneyChanged;
             }
         }
 
@@ -80,12 +123,197 @@ namespace AhmedabadLife.UI
             }
         }
 
+        public void OpenJobPanel()
+        {
+            if (GameManager.Instance != null)
+            {
+                GameManager.Instance.PauseGame();
+            }
+
+            RefreshJobPanel(show: true);
+        }
+
+        public void CloseJobPanel()
+        {
+            _jobPanelView.Hide();
+            if (GameManager.Instance != null)
+            {
+                GameManager.Instance.ResumeGame();
+            }
+        }
+
+        private void BuildStatusAndJobPanels()
+        {
+            GameObject statusCanvas = UiFactory.CreateCanvas("StatusCanvas", 100);
+            statusCanvas.transform.SetParent(transform, false);
+            _statusView = statusCanvas.AddComponent<HudStatusView>();
+            _statusView.Build(statusCanvas.transform);
+
+            GameObject jobCanvas = UiFactory.CreateCanvas("JobCanvas", 400);
+            jobCanvas.transform.SetParent(transform, false);
+            _jobPanelView = jobCanvas.AddComponent<JobPanelView>();
+            _jobPanelView.Build(jobCanvas.transform);
+            _jobPanelView.AcceptClicked += OnAcceptJobClicked;
+            _jobPanelView.CancelJobClicked += OnCancelJobClicked;
+            _jobPanelView.CloseClicked += CloseJobPanel;
+        }
+
+        private void SubscribeToSystems()
+        {
+            _stats = FindFirstObjectByType<PlayerStats>();
+            if (_stats != null)
+            {
+                _stats.HealthChanged += OnStatChanged;
+                _stats.HungerChanged += OnStatChanged;
+                _stats.EnergyChanged += OnStatChanged;
+                _stats.MoneyChanged += OnMoneyChanged;
+            }
+
+            _jobBoard = FindFirstObjectByType<JobBoardInteractable>();
+            if (_jobBoard != null)
+            {
+                _jobBoard.Opened += OpenJobPanel;
+            }
+
+            if (GameClock.Instance != null)
+            {
+                GameClock.Instance.MinuteChanged += OnMinuteChanged;
+                GameClock.Instance.DayChanged += OnDayChanged;
+            }
+
+            if (EconomyManager.Instance != null)
+            {
+                EconomyManager.Instance.TransactionCompleted += OnTransactionCompleted;
+                EconomyManager.Instance.InsufficientFunds += OnInsufficientFunds;
+            }
+
+            if (JobManager.Instance != null)
+            {
+                JobManager.Instance.JobAccepted += OnJobAccepted;
+                JobManager.Instance.JobCompleted += OnJobCompleted;
+                JobManager.Instance.JobCancelled += OnJobCancelled;
+            }
+        }
+
+        private void RefreshStatus()
+        {
+            if (GameClock.Instance != null)
+            {
+                _statusView.SetClock(GameClock.Instance.FormattedDayAndTime);
+            }
+
+            if (_stats != null)
+            {
+                _statusView.SetMoney(_stats.Money);
+                _statusView.SetStats(
+                    _stats.Health / PlayerStats.MaxStatValue,
+                    _stats.Hunger / PlayerStats.MaxStatValue,
+                    _stats.Energy / PlayerStats.MaxStatValue);
+            }
+        }
+
+        private void RefreshJobPanel(bool show)
+        {
+            JobManager jobs = JobManager.Instance;
+            if (jobs == null)
+            {
+                return;
+            }
+
+            if (show)
+            {
+                _jobPanelView.Show(jobs.AvailableJobs(), jobs.ActiveJob,
+                    jobs.ActiveJobProgress01, jobs.ActiveJobRemainingMinutes);
+            }
+            else if (_jobPanelView.IsOpen)
+            {
+                _jobPanelView.Refresh(jobs.AvailableJobs(), jobs.ActiveJob,
+                    jobs.ActiveJobProgress01, jobs.ActiveJobRemainingMinutes);
+            }
+        }
+
         private void OnPromptChanged(string prompt)
         {
             if (promptText != null)
             {
                 promptText.text = prompt;
             }
+        }
+
+        private void OnMinuteChanged(int day, int hour, int minute)
+        {
+            if (GameClock.Instance != null)
+            {
+                _statusView.SetClock(GameClock.Instance.FormattedDayAndTime);
+            }
+        }
+
+        private void OnDayChanged(int day)
+        {
+            _statusView.ShowToast("Day " + day + " in Ahmedabad");
+        }
+
+        private void OnStatChanged(float value)
+        {
+            RefreshStatus();
+        }
+
+        private void OnMoneyChanged(long money)
+        {
+            _statusView.SetMoney(money);
+        }
+
+        private void OnTransactionCompleted(long signedAmount, string reason, long newBalance)
+        {
+            string sign = signedAmount >= 0 ? "+" : "-";
+            long amount = signedAmount >= 0 ? signedAmount : -signedAmount;
+            string message = sign + "Rs." + amount.ToString("N0");
+            if (!string.IsNullOrEmpty(reason))
+            {
+                message += "  (" + reason + ")";
+            }
+
+            _statusView.ShowToast(message);
+            _statusView.SetMoney(newBalance);
+        }
+
+        private void OnInsufficientFunds(long amountWanted, string reason)
+        {
+            _statusView.ShowToast("Not enough money. Need Rs." + amountWanted.ToString("N0") + ".");
+        }
+
+        private void OnAcceptJobClicked(string jobId)
+        {
+            if (JobManager.Instance != null && JobManager.Instance.AcceptJob(jobId))
+            {
+                CloseJobPanel();
+            }
+        }
+
+        private void OnCancelJobClicked()
+        {
+            if (JobManager.Instance != null)
+            {
+                JobManager.Instance.CancelActiveJob();
+            }
+
+            RefreshJobPanel(show: false);
+        }
+
+        private void OnJobAccepted(JobDefinition job)
+        {
+            _statusView.ShowToast("Job started: " + job.title);
+        }
+
+        private void OnJobCompleted(JobDefinition job, long rewardRupees)
+        {
+            _statusView.ShowToast("Job done: " + job.title + "  +Rs." + rewardRupees.ToString("N0"));
+            RefreshJobPanel(show: false);
+        }
+
+        private void OnJobCancelled(JobDefinition job)
+        {
+            _statusView.ShowToast("Job cancelled: " + job.title);
         }
 
         private void BuildPausePanel()
@@ -107,6 +335,7 @@ namespace AhmedabadLife.UI
                 if (GameManager.Instance != null)
                 {
                     GameManager.Instance.SaveCurrentGame();
+                    _statusView.ShowToast("Game saved.");
                 }
             });
             CreatePauseButton(panel, "MainMenuButton", "Main Menu", -90f, () =>

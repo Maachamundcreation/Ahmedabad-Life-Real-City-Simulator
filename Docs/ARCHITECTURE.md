@@ -3,8 +3,10 @@
 
 Unity 6.3 LTS (6000.3.x), URP, Android, C#. No third-party packages are used
 by the code; everything is built on built-in Unity APIs, so the project opens
-cleanly for any beginner. Input uses the legacy Input API, so
-**Active Input Handling must be set to "Both"** (see SETUP_GUIDE.md).
+cleanly. Input uses the legacy Input API, so **Active Input Handling
+must be set to "Both"** on the build machine (see SETUP_GUIDE.md).
+Development is mobile-only and AI-assisted; the owner has no PC
+(see MOBILE_WORKFLOW.md). Unity compilation is not yet verified.
 
 ## Folder structure
 
@@ -56,6 +58,10 @@ Unity menu bar. They are real `.unity` files after that; commit them to Git.
 | `GameManager` | AhmedabadLife.Core | Game state, pause/resume, new game/continue, playtime, saving |
 | `SceneLoader` | AhmedabadLife.Scenes | Async scene loads, progress overlay, additive area streaming |
 | `MobileInputManager` | AhmedabadLife.Input | Single input source for gameplay |
+| `GameClock` | AhmedabadLife.World | Day/time, pause-aware; minute/day/time-advanced events |
+| `EconomyManager` | AhmedabadLife.Economy | Earn/spend rupees with reasons; transaction events |
+| `JobManager` | AhmedabadLife.Jobs | Active job, progress on game clock, payment, save state |
+| `AreaManager` | AhmedabadLife.World | Current city area, travel requests, spawn registry |
 | `AudioManager` | AhmedabadLife.Audio | Music + pooled SFX, settings-driven volumes |
 | `AndroidOptimizer` | AhmedabadLife.Performance | Screen sleep, first-launch quality, resolution scale |
 
@@ -73,10 +79,16 @@ Save/         SaveData, SerializableVector3, SaveSystem
 Settings/     GameSettings, SettingsManager
 Input/        MobileInputManager, VirtualJoystick, TouchLookArea,
               MobileButton, MobileButtonAction
-Player/       ProfessionType, PlayerStats, PlayerController,
+Player/       ProfessionType, PlayerStats, PlayerNeeds, PlayerController,
               ThirdPersonCameraController, IInteractable, PlayerInteractor
+World/        GameClock, DayNightController, InteractableObject,
+              JobBoardInteractable, FoodStallInteractable, BedInteractable,
+              CityAreaId, CityAreaDefinition, CityAreaCatalog,
+              AreaManager, AreaSpawnPoint
+Economy/      EconomyManager
+Jobs/         JobDefinition, JobCatalog, JobManager
 UI/           UiFactory, MainMenuView, MainMenuController, HudController,
-              LoadingScreenView, SafeAreaFitter
+              HudStatusView, JobPanelView, LoadingScreenView, SafeAreaFitter
 Audio/        AudioManager
 Performance/  AndroidOptimizer
 Editor/       ProjectSetup (scene creation, player settings, validation)
@@ -105,7 +117,37 @@ Assembly definitions keep compile times fast and boundaries clean:
   hunger, energy (0–100) and money (never negative) and raises events.
 - **Interaction:** anything with a Collider plus an `IInteractable`
   component is automatically detected by `PlayerInteractor` (doors,
-  vehicles, shop counters, NPCs in later phases).
+  vehicles, shop counters, NPCs in later phases). Built-in examples:
+  job board (opens the HUD job panel), food stall (pay rupees, restore
+  hunger), bed (advance clock to morning, restore energy), and a generic
+  `InteractableObject` with a UnityEvent.
+- **Time:** `GameClock` advances only in the Playing state (12 real
+  minutes = 1 game day). Needs decay and job progress subscribe to its
+  `TimeAdvanced` event, so sleeping (a large clock jump) correctly
+  decays needs and progresses jobs. `DayNightController` in the game
+  scene rotates the sun and lerps light/ambient colours from code
+  gradients.
+- **Money:** `PlayerStats.money` is the single source of truth (it is
+  what gets saved). `EconomyManager` is the only doorway: `Earn` /
+  `TrySpend` with a reason string, `TransactionCompleted` and
+  `InsufficientFunds` events drive HUD toasts. Jobs and shops never
+  touch money directly.
+- **Jobs:** `JobCatalog` is code-defined data (8 Ahmedabad starter
+  jobs; profession `Unemployed` = open to everyone). `JobManager` holds
+  one active job, progresses it on game time, pays via EconomyManager
+  and applies energy/hunger effort cost via `PlayerNeeds`. Active job,
+  completed count and total earned are saved.
+- **City areas:** `CityAreaCatalog` lists areas in build order with
+  English + Gujarati names. Maninagar (`isBuilt = true`, inside
+  Game_Ahmedabad) is first; Riverfront, Old City, SG Highway,
+  Vastrapur and Satellite are planned (`isBuilt = false`) and
+  `AreaManager.RequestTravel` refuses them with a clear reason instead
+  of loading a scene that does not exist. `AreaSpawnPoint` components
+  register arrival positions.
+- **Save version 2:** adds clock day/time, active job + progress,
+  completed jobs, total earned and current area. Version 1 saves load
+  with defaults; `SaveData.Normalize()` repairs broken values instead
+  of rejecting the save.
 - **City streaming:** `SceneLoader.LoadAreaAdditive/UnloadArea` is ready for
   building Ahmedabad area by area (each area = one additive scene).
 - **Multiplayer readiness:** state lives in managers and `SaveData`, input is
@@ -118,6 +160,6 @@ Assembly definitions keep compile times fast and boundaries clean:
 
 ## What is intentionally NOT here yet
 
-Advanced gameplay (jobs, driving, businesses, building, NPCs, the real
-Ahmedabad map), character models/animations, and multiplayer. See
-ROADMAP.md for the order they will be built in.
+Driving, businesses, building, NPCs, the real Ahmedabad map art,
+character models/animations, cloud-build APK verification, and
+multiplayer. See ROADMAP.md for the order they will be built in.
