@@ -21,6 +21,13 @@ See [Docs/MOBILE_WORKFLOW.md](Docs/MOBILE_WORKFLOW.md).
 **Honest status:** Unity compilation and APK building are not verified
 yet. Nothing is claimed working in Unity until the cloud build proves it.
 
+**WebGL / GitHub Pages deployment:** set up in
+`.github/workflows/webgl-deploy.yml` (GameCI builds WebGL in the cloud,
+GitHub Pages hosts it free). It is **not live yet**: a one-time free
+Unity Personal license secret setup by the owner (phone steps in
+[Docs/WEBGL_DEPLOY.md](Docs/WEBGL_DEPLOY.md)) and a verified green
+Actions run are still required before any live URL is claimed.
+
 Foundation (done) plus the first playable life systems (in code):
 
 - Project folder structure under `Assets/_Project/`

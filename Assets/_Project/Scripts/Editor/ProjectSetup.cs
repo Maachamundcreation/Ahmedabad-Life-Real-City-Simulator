@@ -41,6 +41,21 @@ namespace AhmedabadLife.Editor
                 return;
             }
 
+            CreateAllScenesForBuild();
+
+            EditorUtility.DisplayDialog("Ahmedabad Life",
+                "Scenes created and added to Build Settings.\n\n"
+                + "Open Assets/_Project/Scenes/Bootstrap.unity and press Play.",
+                "OK");
+        }
+
+        /// <summary>
+        /// Dialog-free scene creation for CI / batch mode (WebGLBuild).
+        /// EditorUtility.DisplayDialog cannot be used in batch mode, so the
+        /// cloud build calls this entry point instead of the menu item.
+        /// </summary>
+        public static void CreateAllScenesForBuild()
+        {
             EnsureFolder(ScenesFolder);
             CreateBootstrapScene();
             CreateMainMenuScene();
@@ -48,11 +63,6 @@ namespace AhmedabadLife.Editor
             RegisterScenesInBuildSettings();
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-
-            EditorUtility.DisplayDialog("Ahmedabad Life",
-                "Scenes created and added to Build Settings.\n\n"
-                + "Open Assets/_Project/Scenes/Bootstrap.unity and press Play.",
-                "OK");
             Debug.Log("[ProjectSetup] Bootstrap, MainMenu and Game_Ahmedabad scenes created.");
         }
 

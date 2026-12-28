@@ -42,3 +42,5 @@ Thumbs.db
 # Never commit signing keys or secrets
 *.keystore
 *.jks
+*.ulf
+*.alf
