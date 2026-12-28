@@ -154,6 +154,19 @@ Assembly definitions keep compile times fast and boundaries clean:
   kinematic Rigidbody from `MobileInputManager`, enter/exit swaps the
   player and camera target (`ThirdPersonCameraController.SetTarget`
   with framing). `VehicleInteractable` is the walk-up prompt.
+- **Player character:** `Player/PlayerCharacterModel` builds a stylized
+  human from primitives (shared materials, joint pivots, no colliders);
+  `Player/PlayerCharacterAnimator` poses it procedurally (idle/walk/run/
+  turn/jump/land, phase from distance). `PlayerController` does smooth
+  analog movement (accel/decel, coyote time, jump buffer) and feeds the
+  animator; pure math lives in `Player/LocomotionMath` (tested).
+- **Controls/camera:** `UI/MobileControlsView` builds the floating
+  joystick, RUN/JUMP/USE buttons, look area, prompt and pause in code
+  (safe-area aware); `Input/VirtualJoystick` is floating-origin with
+  deadzone, `TouchLookArea` has inertia, `MobileButton` tracks its
+  pointer for multi-touch. `ThirdPersonCameraController` damps
+  yaw/pitch/position, spherecasts against buildings, auto-aligns
+  gently, and lifts FOV at speed. See CONTROLS.md.
 - **Minimap:** `UI/MinimapView` — 256x256 top-down orthographic camera
   to a RenderTexture in the HUD, follows player or driven vehicle.
 - **Save version 2:** adds clock day/time, active job + progress,
@@ -172,7 +185,7 @@ Assembly definitions keep compile times fast and boundaries clean:
 
 ## What is intentionally NOT here yet
 
-Businesses, building, NPCs, traffic, character models/animations,
-cloud-build APK verification, and multiplayer. (Basic driving and the
+Businesses, building, NPCs, traffic, cloud-build APK verification, and
+multiplayer. (Basic driving and the
 Nikol area are in code; see NIKOL_AREA.md.) See ROADMAP.md for the
 order the rest will be built in.

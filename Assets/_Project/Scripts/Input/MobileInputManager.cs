@@ -8,8 +8,7 @@ namespace AhmedabadLife.Input
     /// <summary>
     /// One place that gameplay reads input from. On-screen controls
     /// (VirtualJoystick, TouchLookArea, MobileButton) write into it;
-    /// keyboard/mouse act as an Editor fallback so the game is testable
-    /// on PC. Requires Active Input Handling = Both (legacy Input API).
+    /// keyboard/mouse act as a development fallback. Requires Active Input Handling = Both (legacy Input API).
     /// Gameplay code should never read UnityEngine.Input directly.
     /// </summary>
     public class MobileInputManager : SingletonMonoBehaviour<MobileInputManager>
@@ -88,7 +87,7 @@ namespace AhmedabadLife.Input
             {
                 AddLookDelta(new Vector2(
                     UnityEngine.Input.GetAxis("Mouse X"),
-                    UnityEngine.Input.GetAxis("Mouse Y")) * 8f);
+                    UnityEngine.Input.GetAxis("Mouse Y")) * 0.6f);
             }
         }
     }

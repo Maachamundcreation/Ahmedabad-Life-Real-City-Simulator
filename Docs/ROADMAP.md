@@ -40,8 +40,19 @@ foundation, editor setup tool, tests.
 - Minimap (top-down, player arrow, north indicator).
 - Basic driving: cars + auto rickshaws, enter/exit via `IInteractable`,
   vehicle camera. Traffic, fuel and repairs come later.
-- Still to come in this phase: real character model + animations,
-  URP lighting tuning per Android quality tier.
+- Still to come in this phase: URP lighting tuning per Android
+  quality tier.
+
+## Phase 3.5 — Player character and mobile controls (done in code)
+
+- Procedural stylized character (primitives, shared materials) with
+  procedural idle/walk/run/turn/jump/land animation; no paid assets.
+- Smooth analog movement: acceleration, slow-walk tilt, hold-RUN,
+  jump buffering + coyote time, small running energy cost.
+- Floating joystick, dedicated RUN/JUMP/USE buttons, multi-touch,
+  touch-look with inertia, camera collision/auto-align/FOV lift.
+- Vehicle enter/exit hardened (safe exit spot, RUN = brake while
+  driving). See CONTROLS.md.
 
 ## Phase 4 — Driving depth
 

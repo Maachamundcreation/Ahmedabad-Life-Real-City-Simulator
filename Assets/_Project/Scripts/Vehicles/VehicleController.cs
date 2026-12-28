@@ -11,8 +11,9 @@ namespace AhmedabadLife.Vehicles
     /// MoveRotation in FixedUpdate) so it collides with buildings and
     /// props without full wheel physics — robust and cheap on Android.
     /// Input comes only from MobileInputManager: joystick up/down is
-    /// throttle/reverse, left/right steers. While driving, the Use
-    /// (Interact) button exits the vehicle when nearly stopped.
+    /// throttle/reverse, left/right steers, holding RUN is the brake,
+    /// JUMP does nothing while driving. The Use (Interact) button exits
+    /// the vehicle when nearly stopped.
     /// </summary>
     [RequireComponent(typeof(Rigidbody))]
     public class VehicleController : MonoBehaviour
@@ -101,6 +102,13 @@ namespace AhmedabadLife.Vehicles
                 interactor.enabled = false;
             }
 
+            PlayerCharacterAnimator animator =
+                player.GetComponentInChildren<PlayerCharacterAnimator>();
+            if (animator != null)
+            {
+                animator.enabled = false;
+            }
+
             SetPlayerVisible(player, false);
             player.transform.SetParent(transform, false);
             player.transform.localPosition = new Vector3(0f, 0.6f, 0f);
@@ -135,10 +143,7 @@ namespace AhmedabadLife.Vehicles
             _speed = 0f;
 
             player.transform.SetParent(null, true);
-            Vector3 exitPosition = transform.position
-                                   - transform.right * 2.2f
-                                   + Vector3.up * 0.2f;
-            player.transform.position = exitPosition;
+            player.transform.position = FindExitPosition();
             player.transform.rotation = Quaternion.Euler(0f, _yaw, 0f);
 
             CharacterController character = player.GetComponent<CharacterController>();
@@ -154,15 +159,52 @@ namespace AhmedabadLife.Vehicles
             }
 
             SetPlayerVisible(player, true);
+            PlayerCharacterAnimator animator =
+                player.GetComponentInChildren<PlayerCharacterAnimator>();
+            if (animator != null)
+            {
+                animator.enabled = true;
+            }
+
             player.enabled = true;
 
             ThirdPersonCameraController camera = FindFirstObjectByType<ThirdPersonCameraController>();
             if (camera != null)
             {
-                camera.SetTarget(player.transform, 6f, 1.7f);
+                camera.SetTarget(player.transform, 5.6f, 1.65f, 0.55f);
             }
 
             DrivingStateChanged?.Invoke(this, false);
+        }
+
+        /// <summary>
+        /// First free spot beside/behind the vehicle, so the player never
+        /// exits inside a Nikol building wall or another vehicle.
+        /// </summary>
+        private Vector3 FindExitPosition()
+        {
+            Vector3[] candidates =
+            {
+                transform.position - transform.right * 2.2f,
+                transform.position + transform.right * 2.2f,
+                transform.position - transform.forward * 3.2f,
+                transform.position + transform.forward * 3.2f
+            };
+
+            for (int i = 0; i < candidates.Length; i++)
+            {
+                Vector3 candidate = candidates[i] + Vector3.up * 0.2f;
+                bool blocked = Physics.CheckCapsule(
+                    candidate + Vector3.up * 0.4f,
+                    candidate + Vector3.up * 1.5f,
+                    0.34f, ~0, QueryTriggerInteraction.Ignore);
+                if (!blocked)
+                {
+                    return candidate;
+                }
+            }
+
+            return candidates[0] + Vector3.up * 0.2f;
         }
 
         private void OnInteractPressed()
@@ -187,7 +229,15 @@ namespace AhmedabadLife.Vehicles
                 : Vector2.zero;
 
             float throttle = axis.y;
-            if (throttle > 0.05f)
+            bool brakeHeld = MobileInputManager.Instance != null
+                             && MobileInputManager.Instance.RunHeld;
+            if (brakeHeld)
+            {
+                // RUN button doubles as the brake while driving.
+                _speed = Mathf.MoveTowards(_speed, 0f,
+                    brakeDeceleration * 1.6f * Time.fixedDeltaTime);
+            }
+            else if (throttle > 0.05f)
             {
                 _speed += acceleration * throttle * Time.fixedDeltaTime;
             }

@@ -73,3 +73,10 @@ Copy the pattern: a `<Area>Layout` constants class + `<Area>Builder`
 component, register the area in `CityAreaCatalog` with `isBuilt = true`,
 and place its spawn point. Managers, jobs, economy, HUD and minimap
 need no changes.
+
+
+## Controls in Nikol
+
+Floating joystick (bottom-left) to walk, hold **RUN** to run, **JUMP**
+for a small hop, **USE** for the job board / food stall / bed / vehicles,
+drag the screen to look around. Full scheme: [CONTROLS.md](CONTROLS.md).

@@ -131,7 +131,14 @@ namespace AhmedabadLife.Editor
                 "Assets/_Project/Scripts/Areas/Nikol/NikolLayout.cs",
                 "Assets/_Project/Scripts/Vehicles/VehicleController.cs",
                 "Assets/_Project/Scripts/Vehicles/VehicleFactory.cs",
-                "Assets/_Project/Scripts/UI/MinimapView.cs"
+                "Assets/_Project/Scripts/UI/MinimapView.cs",
+                "Assets/_Project/Scripts/Player/PlayerCharacterModel.cs",
+                "Assets/_Project/Scripts/Player/PlayerCharacterAnimator.cs",
+                "Assets/_Project/Scripts/Player/LocomotionMath.cs",
+                "Assets/_Project/Scripts/Input/VirtualJoystick.cs",
+                "Assets/_Project/Scripts/Input/TouchLookArea.cs",
+                "Assets/_Project/Scripts/Input/MobileButton.cs",
+                "Assets/_Project/Scripts/UI/MobileControlsView.cs"
             };
 
             CityAreaDefinition firstArea = CityAreaCatalog.FirstArea;
@@ -249,15 +256,48 @@ namespace AhmedabadLife.Editor
             player.AddComponent<PlayerController>();
             player.AddComponent<PlayerInteractor>();
 
-            // Placeholder body so movement is visible before a real character exists.
-            GameObject body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            body.name = "Body_Placeholder";
-            body.transform.SetParent(player.transform, false);
-            body.transform.localPosition = new Vector3(0f, 0.9f, 0f);
-            body.transform.localScale = new Vector3(0.7f, 0.9f, 0.7f);
-            Object.DestroyImmediate(body.GetComponent<CapsuleCollider>());
+            // Procedural stylized character (built at runtime from
+            // primitives, animated procedurally — no external assets).
+            GameObject character = new GameObject("CharacterModel");
+            character.transform.SetParent(player.transform, false);
+            character.AddComponent<PlayerCharacterModel>();
+            character.AddComponent<PlayerCharacterAnimator>();
 
             return player;
+        }
+
+        private static GameObject CreateCamera(Vector3 position, Quaternion rotation)
+        {
+            GameObject cameraObject = new GameObject("Main Camera");
+            cameraObject.tag = "MainCamera";
+            cameraObject.transform.position = position;
+            cameraObject.transform.rotation = rotation;
+            Camera camera = cameraObject.AddComponent<Camera>();
+            camera.fieldOfView = 60f;
+            camera.nearClipPlane = 0.15f;
+            camera.farClipPlane = 400f;
+            cameraObject.AddComponent<AudioListener>();
+            return cameraObject;
+        }
+
+        private static Light CreateDirectionalLight()
+        {
+            GameObject lightObject = new GameObject("Directional Light");
+            lightObject.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
+            Light light = lightObject.AddComponent<Light>();
+            light.type = LightType.Directional;
+            light.intensity = 1.1f;
+            light.shadows = LightShadows.Soft;
+            return light;
+        }
+
+        private static void CreateHud()
+        {
+            // HudController builds status, minimap, job panel, pause menu
+            // and the mobile controls (floating joystick, RUN/JUMP/USE
+            // buttons, look area) in code at runtime.
+            GameObject hud = new GameObject("HUD");
+            hud.AddComponent<HudController>();
         }
 
         private static void CreateEventSystem()

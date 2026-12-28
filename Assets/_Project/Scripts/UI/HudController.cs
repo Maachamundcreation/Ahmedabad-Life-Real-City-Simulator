@@ -27,6 +27,7 @@ namespace AhmedabadLife.UI
         private HudStatusView _statusView;
         private JobPanelView _jobPanelView;
         private MinimapView _minimapView;
+        private MobileControlsView _controlsView;
 
         public void SetPromptText(Text value)
         {
@@ -41,6 +42,7 @@ namespace AhmedabadLife.UI
         private void Start()
         {
             GameBootstrap.EnsureManagers();
+            BuildMobileControls();
 
             if (promptText != null)
             {
@@ -65,6 +67,7 @@ namespace AhmedabadLife.UI
 
             BuildPausePanel();
             _pausePanel.SetActive(false);
+            _statusView.ShowToast("Joystick: move  |  Hold RUN: run  |  Drag screen: look");
         }
 
         private void OnDestroy()
@@ -147,6 +150,26 @@ namespace AhmedabadLife.UI
             }
         }
 
+        private void BuildMobileControls()
+        {
+            if (promptText != null && pauseButton != null)
+            {
+                return; // scene already provides controls
+            }
+
+            _controlsView = gameObject.AddComponent<MobileControlsView>();
+            _controlsView.Build(transform);
+            if (promptText == null)
+            {
+                promptText = _controlsView.PromptText;
+            }
+
+            if (pauseButton == null)
+            {
+                pauseButton = _controlsView.PauseButton;
+            }
+        }
+
         private void BuildStatusAndJobPanels()
         {
             GameObject statusCanvas = UiFactory.CreateCanvas("StatusCanvas", 100);
@@ -218,7 +241,7 @@ namespace AhmedabadLife.UI
             }
 
             _statusView.ShowToast(isDriving
-                ? "Driving " + vehicle.DisplayName + " — joystick to drive, Use button to exit"
+                ? "Driving " + vehicle.DisplayName + " — joystick drive, hold RUN brake, USE exit"
                 : "You got out of the " + vehicle.DisplayName);
             if (promptText != null)
             {

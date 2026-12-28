@@ -121,6 +121,20 @@ namespace AhmedabadLife.Player
             _stats.ModifyHealth(5f);
         }
 
+        /// <summary>
+        /// Small energy cost while running (per real second), so sprinting
+        /// everywhere is a choice, not free. Kept tiny vs. daily decay.
+        /// </summary>
+        public void ApplyRunningDrain(float deltaSeconds, float energyPerSecond)
+        {
+            if (_stats == null || deltaSeconds <= 0f || energyPerSecond <= 0f)
+            {
+                return;
+            }
+
+            _stats.ModifyEnergy(-energyPerSecond * deltaSeconds);
+        }
+
         /// <summary>Job effort cost, applied when a job completes.</summary>
         public void ApplyEffortCost(float energyCost, float hungerCost)
         {

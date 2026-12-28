@@ -11,7 +11,7 @@ profession. Single-player first; multiplayer is a later phase.
 - **Platform:** Android
 - **Repository:** https://github.com/Maachamundcreation/Ahmedabad-Life-Real-City-Simulator
 
-## Current status: Nikol first playable area added in code
+## Current status: Nikol area + player character and mobile controls in code
 
 Development is **mobile-only and AI-assisted**: the owner has only an
 Android phone, Muse writes the code and uploads it here, and a cloud
@@ -56,6 +56,12 @@ Foundation (done) plus the first playable life systems (in code):
 - **Driving:** 2 cars + 2 auto rickshaws parked in Nikol, all drivable
   (walk up, Use to drive, joystick steering, Use to exit)
 - **Minimap:** top-down HUD map with player arrow and north indicator
+- **Player character:** procedural stylized human (no external assets)
+  with procedural idle/walk/run/turn/jump animation, smooth analog
+  movement, hold-to-run, jump buffering/coyote time
+- **Mobile controls:** floating joystick, dedicated RUN (hold) / JUMP /
+  USE buttons, touch-look camera with building collision and gentle
+  auto-align. See [Docs/CONTROLS.md](Docs/CONTROLS.md)
 - **City areas layer:** Nikol is first and unlocked; Maninagar,
   Riverfront, Old City, SG Highway, Vastrapur and Satellite are planned
   later entries, clearly marked not built yet

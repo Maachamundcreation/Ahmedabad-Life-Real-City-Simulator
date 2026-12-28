@@ -72,6 +72,13 @@ namespace AhmedabadLife.Player
 
         private void OnInteractPressed()
         {
+            // Disabled while driving: the Use button then exits the vehicle
+            // (handled by VehicleController), it must not also interact.
+            if (!enabled)
+            {
+                return;
+            }
+
             CurrentInteractable?.Interact(gameObject);
         }
     }
