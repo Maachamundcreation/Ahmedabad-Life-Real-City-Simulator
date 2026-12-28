@@ -9,7 +9,7 @@ namespace AhmedabadLife.World
     /// </summary>
     public class AreaSpawnPoint : MonoBehaviour
     {
-        [SerializeField] private CityAreaId areaId = CityAreaId.Maninagar;
+        [SerializeField] private CityAreaId areaId = CityAreaId.Nikol;
 
         public CityAreaId AreaId { get { return areaId; } }
 

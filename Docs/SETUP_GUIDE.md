@@ -29,7 +29,7 @@
    `Bootstrap`, `MainMenu`, `Game_Ahmedabad`
    (menu: Ahmedabad Life > Setup > Create All Scenes).
    The tool also creates the day/night sun, player with needs, job
-   board / food stall / bed placeholders, Maninagar spawn point, HUD,
+   Nikol area builder (procedural city), HUD with minimap,
    and placeholder materials under `Assets/_Project/Materials/`.
 4. **Recommended player settings** (menu: Ahmedabad Life > Setup >
    Apply Recommended Player Settings): product name "Ahmedabad Life",
@@ -43,9 +43,10 @@
 ## First run behaviour (for build verification)
 
 - Bootstrap creates the persistent managers and loads MainMenu.
-- New Game with a profession loads Game_Ahmedabad: capsule player in
-  Maninagar placeholder area, HUD showing day/clock, money and
-  health/hunger/energy bars, job board / food stall / bed nearby.
+- New Game with a profession loads Game_Ahmedabad: capsule player
+  spawns on a Nikol sidewalk; the Nikol area builds itself (roads,
+  shops, buildings, vehicles), HUD shows day/clock, money, needs bars
+  and the minimap; job board / food stall / bed are in the streets.
 - Day length is 12 real minutes; the sun and ambient light follow
   GameClock. Sleeping at the bed advances to 07:00 next morning.
 

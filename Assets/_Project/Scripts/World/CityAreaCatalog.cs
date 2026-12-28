@@ -5,16 +5,19 @@ using UnityEngine;
 namespace AhmedabadLife.World
 {
     /// <summary>
-    /// All Ahmedabad areas in build order. Maninagar is the first playable
-    /// area (inside the Game_Ahmedabad base scene for now); the rest are
-    /// planned additive scenes, clearly marked not built yet.
+    /// All Ahmedabad areas in build order. Nikol is the FIRST playable
+    /// area (procedurally built inside the Game_Ahmedabad base scene by
+    /// NikolAreaBuilder); Maninagar and the rest are planned later areas,
+    /// clearly marked not built yet.
     /// </summary>
     public static class CityAreaCatalog
     {
         private static readonly CityAreaDefinition[] Areas =
         {
+            new CityAreaDefinition(CityAreaId.Nikol, "Nikol", "નિકોલ",
+                SceneNames.GameAhmedabad, true, new Vector3(11f, 0.2f, -28f), 0f),
             new CityAreaDefinition(CityAreaId.Maninagar, "Maninagar", "મણિનગર",
-                SceneNames.GameAhmedabad, true, new Vector3(0f, 0.1f, 0f), 0f),
+                "Area_Maninagar", false, Vector3.zero, 0f),
             new CityAreaDefinition(CityAreaId.Riverfront, "Sabarmati Riverfront", "સાબરમતી રિવરફ્રન્ટ",
                 "Area_Riverfront", false, Vector3.zero, 0f),
             new CityAreaDefinition(CityAreaId.OldCity, "Old City (Pols)", "જૂનું શહેર",
@@ -43,6 +46,12 @@ namespace AhmedabadLife.World
             }
 
             return null;
+        }
+
+        /// <summary>First unlocked area every new player starts in: Nikol.</summary>
+        public static CityAreaDefinition FirstArea
+        {
+            get { return Areas[0]; }
         }
 
         public static bool IsKnownId(int value)

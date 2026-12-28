@@ -138,12 +138,24 @@ Assembly definitions keep compile times fast and boundaries clean:
   and applies energy/hunger effort cost via `PlayerNeeds`. Active job,
   completed count and total earned are saved.
 - **City areas:** `CityAreaCatalog` lists areas in build order with
-  English + Gujarati names. Maninagar (`isBuilt = true`, inside
-  Game_Ahmedabad) is first; Riverfront, Old City, SG Highway,
+  English + Gujarati names. **Nikol** (`isBuilt = true`, procedurally
+  built inside Game_Ahmedabad by `NikolAreaBuilder`) is the first
+  playable/unlocked area; Maninagar, Riverfront, Old City, SG Highway,
   Vastrapur and Satellite are planned (`isBuilt = false`) and
   `AreaManager.RequestTravel` refuses them with a clear reason instead
   of loading a scene that does not exist. `AreaSpawnPoint` components
   register arrival positions.
+- **Nikol area:** `Areas/Nikol/NikolLayout` (designed constants) +
+  `NikolAreaBuilder` (runtime procedural city: roads, intersections,
+  shops, homes/apartments with collision, props, boundary, spawn) using
+  `ProceduralMaterialCache` shared materials. See NIKOL_AREA.md.
+- **Vehicles:** `Vehicles/VehicleFactory` builds stylized cars and auto
+  rickshaws from primitives; `VehicleController` drives them with a
+  kinematic Rigidbody from `MobileInputManager`, enter/exit swaps the
+  player and camera target (`ThirdPersonCameraController.SetTarget`
+  with framing). `VehicleInteractable` is the walk-up prompt.
+- **Minimap:** `UI/MinimapView` — 256x256 top-down orthographic camera
+  to a RenderTexture in the HUD, follows player or driven vehicle.
 - **Save version 2:** adds clock day/time, active job + progress,
   completed jobs, total earned and current area. Version 1 saves load
   with defaults; `SaveData.Normalize()` repairs broken values instead
@@ -160,6 +172,7 @@ Assembly definitions keep compile times fast and boundaries clean:
 
 ## What is intentionally NOT here yet
 
-Driving, businesses, building, NPCs, the real Ahmedabad map art,
-character models/animations, cloud-build APK verification, and
-multiplayer. See ROADMAP.md for the order they will be built in.
+Businesses, building, NPCs, traffic, character models/animations,
+cloud-build APK verification, and multiplayer. (Basic driving and the
+Nikol area are in code; see NIKOL_AREA.md.) See ROADMAP.md for the
+order the rest will be built in.

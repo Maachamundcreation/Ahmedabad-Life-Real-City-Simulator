@@ -27,7 +27,7 @@ namespace AhmedabadLife.World
 
         protected override void OnSingletonAwake()
         {
-            CurrentArea = CityAreaCatalog.Find(CityAreaId.Maninagar);
+            CurrentArea = CityAreaCatalog.FirstArea; // Nikol
         }
 
         public void RegisterSpawnPoint(CityAreaId areaId, Vector3 position, float yaw)
@@ -98,7 +98,7 @@ namespace AhmedabadLife.World
             }
 
             CityAreaDefinition saved = CityAreaCatalog.Find((CityAreaId)data.currentAreaId);
-            CurrentArea = saved ?? CityAreaCatalog.Find(CityAreaId.Maninagar);
+            CurrentArea = saved != null && saved.isBuilt ? saved : CityAreaCatalog.FirstArea;
         }
 
         public void WriteToSaveData(SaveData data)

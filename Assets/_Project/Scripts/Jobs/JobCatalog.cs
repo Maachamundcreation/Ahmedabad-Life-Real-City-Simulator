@@ -14,7 +14,7 @@ namespace AhmedabadLife.Jobs
         {
             new JobDefinition(
                 "chai_stall_shift", "Chai Stall Shift",
-                "Serve chai and snacks at a roadside stall in Maninagar.",
+                "Serve chai and snacks at a roadside stall in Nikol.",
                 ProfessionType.Unemployed, 300, 240f, 18f, 14f),
             new JobDefinition(
                 "shop_helper", "Shop Helper",
@@ -22,7 +22,7 @@ namespace AhmedabadLife.Jobs
                 ProfessionType.Unemployed, 400, 300f, 20f, 16f),
             new JobDefinition(
                 "food_delivery_run", "Food Delivery Run",
-                "Deliver food orders around Maninagar and Kankaria.",
+                "Deliver food orders around Nikol and Bapunagar.",
                 ProfessionType.DeliveryRider, 550, 180f, 24f, 20f),
             new JobDefinition(
                 "parcel_delivery", "Parcel Delivery",
@@ -30,7 +30,7 @@ namespace AhmedabadLife.Jobs
                 ProfessionType.DeliveryRider, 700, 240f, 28f, 22f),
             new JobDefinition(
                 "auto_rickshaw_trips", "Auto Rickshaw Trips",
-                "Take passengers between Maninagar station and Kankaria Lake.",
+                "Take passengers between Nikol and the Ring Road.",
                 ProfessionType.AutoRickshawDriver, 650, 240f, 22f, 18f),
             new JobDefinition(
                 "auto_school_run", "School Run",

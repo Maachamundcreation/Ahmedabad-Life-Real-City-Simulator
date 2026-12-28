@@ -19,8 +19,7 @@ foundation, editor setup tool, tests.
 - Money economy through EconomyManager (rupees, transaction events).
 - Job board with starter jobs per profession (delivery, auto rickshaw,
   shop, chai stall, tuition); accept/work/get paid loop.
-- City-area data layer: Maninagar first; Riverfront, Old City,
-  SG Highway, Vastrapur, Satellite planned and marked not built yet.
+- City-area data layer (Nikol first; see Phase 3).
 - Save format version 2 with backward-compatible loading.
 
 ## Phase 2.5 — Cloud build (next infrastructure step)
@@ -29,21 +28,29 @@ foundation, editor setup tool, tests.
   the owner installs on the phone. First real compile verification;
   fix errors from the build log, then on-phone playtest screenshots.
 
-## Phase 3 — First real area art
+## Phase 3 — Nikol, first playable area (done in code)
 
-- Maninagar as a recognisable neighbourhood (roads, footpaths, buildings,
-  street lights, props — free assets only), replacing placeholders.
-- Real character model + basic animations (idle/walk/run/jump).
-- Minimap, URP lighting tuned for Android quality tiers.
+- **Nikol, Ahmedabad** is the first playable/unlocked area (owner
+  decision; Maninagar comes later). Procedurally built in code, zero
+  budget, stylized: main road + internal roads + 3 intersections,
+  shops, grocery, tea stall, restaurants, shopping complex, houses and
+  apartment blocks with collision, sidewalks, streetlights, trees,
+  parking, bus stop, boundary walls. See NIKOL_AREA.md.
+- Job board / food stall / bed placed in the Nikol streets.
+- Minimap (top-down, player arrow, north indicator).
+- Basic driving: cars + auto rickshaws, enter/exit via `IInteractable`,
+  vehicle camera. Traffic, fuel and repairs come later.
+- Still to come in this phase: real character model + animations,
+  URP lighting tuning per Android quality tier.
 
-## Phase 4 — Driving
+## Phase 4 — Driving depth
 
-- Vehicle controller (bike, auto rickshaw, car), enter/exit via
-  `IInteractable`, vehicle camera, traffic basics, fuel and repairs.
+- More vehicles (bike, bus), traffic basics, fuel and repairs,
+  vehicle ownership and parking persistence.
 
 ## Phase 5 — City growth, area by area
 
-- More Ahmedabad areas as additive scenes (old city, riverfront,
+- More Ahmedabad areas as additive scenes (Maninagar, old city, riverfront,
   SG Highway side, etc.), streaming in/out by distance.
 - Landmarks, shops, bus stops, petrol pumps, hospitals, police stations.
 - NPC pedestrians with simple routines.

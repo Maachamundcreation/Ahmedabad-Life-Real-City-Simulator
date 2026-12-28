@@ -1,6 +1,7 @@
 
 using System;
 using AhmedabadLife.Player;
+using UnityEngine;
 
 namespace AhmedabadLife.Save
 {
@@ -21,7 +22,7 @@ namespace AhmedabadLife.Save
         public float health = 100f;
         public float hunger = 100f;
         public float energy = 100f;
-        public SerializableVector3 playerPosition = new SerializableVector3(0f, 0.1f, 0f);
+        public SerializableVector3 playerPosition = new SerializableVector3(11f, 0.2f, -28f); // Nikol spawn sidewalk
         public float playerYaw;
         public double playTimeSeconds;
         // Added in version 2. Old version 1 saves simply keep these defaults.
@@ -31,7 +32,7 @@ namespace AhmedabadLife.Save
         public float activeJobElapsedMinutes;
         public int completedJobs;
         public long totalEarnedFromJobs;
-        public int currentAreaId; // CityAreaId value; 0 = Maninagar
+        public int currentAreaId = 6; // CityAreaId value; 6 = Nikol (first area)
         public string createdUtc = string.Empty;
         public string lastSavedUtc = string.Empty;
 
@@ -99,9 +100,19 @@ namespace AhmedabadLife.Save
                 totalEarnedFromJobs = 0;
             }
 
-            if (currentAreaId < 0)
+            // Nikol replaced Maninagar as the first playable area. Old saves
+            // pointing at Maninagar (0) or at an unknown/negative area move
+            // to Nikol (6); the player position is reset to the Nikol spawn
+            // only when it still holds the old placeholder origin.
+            if (currentAreaId == 0 || currentAreaId < 0 || currentAreaId > 6)
             {
-                currentAreaId = 0;
+                currentAreaId = 6; // CityAreaId.Nikol
+                if (playerPosition != null
+                    && Mathf.Abs(playerPosition.x) < 0.01f
+                    && Mathf.Abs(playerPosition.z) < 0.01f)
+                {
+                    playerPosition = new SerializableVector3(11f, 0.2f, -28f);
+                }
             }
 
             if (money < 0)

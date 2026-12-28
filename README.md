@@ -11,7 +11,7 @@ profession. Single-player first; multiplayer is a later phase.
 - **Platform:** Android
 - **Repository:** https://github.com/Maachamundcreation/Ahmedabad-Life-Real-City-Simulator
 
-## Current status: foundation done, life systems added in code
+## Current status: Nikol first playable area added in code
 
 Development is **mobile-only and AI-assisted**: the owner has only an
 Android phone, Muse writes the code and uploads it here, and a cloud
@@ -44,12 +44,21 @@ Foundation (done) plus the first playable life systems (in code):
 - **Jobs:** job board with 8 Ahmedabad starter jobs across professions;
   accept, work over game time, get paid, effort costs needs
 - **Interactables:** job board, food stall (buy a meal), bed (sleep till
-  morning) as placeholder objects near spawn
+  morning), placed in the Nikol streets
 - **HUD:** day/clock, money, health/hunger/energy bars, toast messages,
   job panel with progress
-- **City areas layer:** Maninagar is the first playable area; Riverfront,
-  Old City, SG Highway, Vastrapur and Satellite are planned entries,
-  clearly marked not built yet
+- **Nikol area (first playable area):** procedurally built in code —
+  main road + 3 intersections, shops row (chai stall, grocery,
+  restaurant, general store, shopping complex, bakery), 26 houses and
+  apartment blocks with collision, sidewalks, parking bays,
+  streetlights, trees, bus stop, boundary walls, welcome arch.
+  See [Docs/NIKOL_AREA.md](Docs/NIKOL_AREA.md)
+- **Driving:** 2 cars + 2 auto rickshaws parked in Nikol, all drivable
+  (walk up, Use to drive, joystick steering, Use to exit)
+- **Minimap:** top-down HUD map with player arrow and north indicator
+- **City areas layer:** Nikol is first and unlocked; Maninagar,
+  Riverfront, Old City, SG Highway, Vastrapur and Satellite are planned
+  later entries, clearly marked not built yet
 - Save format version 2 (clock, active job, earnings, current area);
   version 1 saves still load
 

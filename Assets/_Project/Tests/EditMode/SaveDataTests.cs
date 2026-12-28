@@ -48,7 +48,7 @@ namespace AhmedabadLife.Tests.EditMode
             original.activeJobElapsedMinutes = 45f;
             original.completedJobs = 7;
             original.totalEarnedFromJobs = 4200;
-            original.currentAreaId = 0;
+            original.currentAreaId = 6; // Nikol
 
             SaveData restored = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(original));
 
@@ -58,7 +58,7 @@ namespace AhmedabadLife.Tests.EditMode
             Assert.AreEqual(45f, restored.activeJobElapsedMinutes, 0.01f);
             Assert.AreEqual(7, restored.completedJobs);
             Assert.AreEqual(4200, restored.totalEarnedFromJobs);
-            Assert.AreEqual(0, restored.currentAreaId);
+            Assert.AreEqual(6, restored.currentAreaId);
         }
 
         [Test]

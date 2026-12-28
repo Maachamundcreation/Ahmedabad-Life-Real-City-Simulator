@@ -2,6 +2,7 @@ using AhmedabadLife.Core;
 using AhmedabadLife.Economy;
 using AhmedabadLife.Jobs;
 using AhmedabadLife.Player;
+using AhmedabadLife.Vehicles;
 using AhmedabadLife.World;
 using UnityEngine;
 using UnityEngine.UI;
@@ -25,6 +26,7 @@ namespace AhmedabadLife.UI
         private JobBoardInteractable _jobBoard;
         private HudStatusView _statusView;
         private JobPanelView _jobPanelView;
+        private MinimapView _minimapView;
 
         public void SetPromptText(Text value)
         {
@@ -57,6 +59,7 @@ namespace AhmedabadLife.UI
             }
 
             BuildStatusAndJobPanels();
+            BuildMinimap();
             SubscribeToSystems();
             RefreshStatus();
 
@@ -94,6 +97,8 @@ namespace AhmedabadLife.UI
                 JobManager.Instance.JobCompleted -= OnJobCompleted;
                 JobManager.Instance.JobCancelled -= OnJobCancelled;
             }
+
+            VehicleController.DrivingStateChanged -= OnDrivingStateChanged;
 
             if (_stats != null)
             {
@@ -192,6 +197,32 @@ namespace AhmedabadLife.UI
                 JobManager.Instance.JobAccepted += OnJobAccepted;
                 JobManager.Instance.JobCompleted += OnJobCompleted;
                 JobManager.Instance.JobCancelled += OnJobCancelled;
+            }
+
+            VehicleController.DrivingStateChanged += OnDrivingStateChanged;
+        }
+
+        private void BuildMinimap()
+        {
+            GameObject minimapCanvas = UiFactory.CreateCanvas("MinimapCanvas", 90);
+            minimapCanvas.transform.SetParent(transform, false);
+            _minimapView = minimapCanvas.AddComponent<MinimapView>();
+            _minimapView.Build(minimapCanvas.transform);
+        }
+
+        private void OnDrivingStateChanged(VehicleController vehicle, bool isDriving)
+        {
+            if (_statusView == null || vehicle == null)
+            {
+                return;
+            }
+
+            _statusView.ShowToast(isDriving
+                ? "Driving " + vehicle.DisplayName + " — joystick to drive, Use button to exit"
+                : "You got out of the " + vehicle.DisplayName);
+            if (promptText != null)
+            {
+                promptText.text = isDriving ? "Use: Exit vehicle (stop first)" : string.Empty;
             }
         }
 

@@ -21,6 +21,8 @@ namespace AhmedabadLife.Player
         private float _yaw;
         private float _pitch = 18f;
 
+        public Transform Target { get { return target; } }
+
         public void SetTarget(Transform value)
         {
             target = value;
@@ -28,6 +30,17 @@ namespace AhmedabadLife.Player
             {
                 _yaw = target.eulerAngles.y;
             }
+        }
+
+        /// <summary>
+        /// Switch follow target with framing for it — used when entering a
+        /// vehicle (wider/higher) and exiting back to the player.
+        /// </summary>
+        public void SetTarget(Transform value, float followDistance, float followHeight)
+        {
+            distance = followDistance;
+            targetHeight = followHeight;
+            SetTarget(value);
         }
 
         private void Start()
